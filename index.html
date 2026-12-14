@@ -33,7 +33,7 @@
 <div class="panel"><div class="panel-header"><h2>Store setup</h2><span class="subtitle">Changes apply across the app</span></div>
 <div class="form-grid">
 <div class="field"><label>Store name</label><input id="adminStoreName" placeholder="Your store name"></div>
-<div class="field"><label>Store type</label><select id="adminStoreType"><option value="Bookstore">Bookstore</option><option value="Clothing Store">Clothing Store</option><option value="Toy Store">Toy Store</option><option value="Pet Store">Pet Store</option><option value="Grocery Store">Grocery Store</option><option value="Gift Shop">Gift Shop</option><option value="General Store">General Store</option><option value="Custom Store">Custom Store</option></select></div>
+<div class="field"><label>Store type</label><select id="adminStoreType" onchange="applyStorePreset()"><option value="Restaurant">Restaurant</option><option value="Salon">Salon (Nails, Hair &amp; Massages)</option><option value="Dentist">Dentist</option><option value="Doctor">Doctor</option><option value="Pet Groomers">Pet Groomers</option><option value="Bookstore">Book Store</option><option value="Pet Vet">Pet Vet</option><option value="Supermarket">Super Market</option></select></div>
 <div class="field"><label>Item name (singular)</label><input id="adminItemSingular" placeholder="e.g. Product"></div>
 <div class="field"><label>Item name (plural)</label><input id="adminItemPlural" placeholder="e.g. Products"></div>
 <div class="field"><label>Detail field label</label><input id="adminDetailLabel" placeholder="e.g. Brand"></div>
@@ -42,7 +42,7 @@
 <div class="field"><label>Supplier field label</label><input id="adminSupplierLabel" placeholder="e.g. Supplier"></div>
 </div><div class="modal-actions"><button class="btn btn-light" onclick="resetAdminSettings()">Reset labels</button><button class="btn btn-primary" onclick="saveAdminSettings()">Save Store Setup</button></div>
 </div>
-<div class="panel"><h2>Admin information</h2><p style="font-size:12px;color:var(--muted);line-height:1.8">Use this page to turn the same store-management app into a different type of shop. You can rename inventory items and their detail fields without changing the underlying sales and stock tools.</p><div class="total-line"><span>Admin access</span><strong>Passcode enabled</strong></div><div class="total-line"><span>App</span><strong>Sweeps</strong></div></div>
+<div class="panel"><h2>About store profiles</h2><p style="font-size:12px;color:var(--muted);line-height:1.8">Choose a business type to automatically relabel the dashboard, inventory, checkout, customer area, orders, and reports. You can fine-tune the item labels below. The app keeps the same core business tools while adapting the language to your store.</p><p style="font-size:12px;color:#a64d43;line-height:1.8"><strong>Important:</strong> Dentist and doctor profiles are general business-management tools only. This app is not a medical record, clinical charting, prescribing, or HIPAA-compliant system.</p><div class="total-line"><span>Admin access</span><strong>Passcode enabled</strong></div><div class="total-line"><span>App</span><strong>Sweeps</strong></div></div>
 </section>
 </div></main></div>
 <div class="modal-overlay" id="bookModal"><div class="modal"><div class="modal-head"><h2 id="bookModalTitle">Add a Book</h2><button class="close" onclick="closeModal('bookModal')">×</button></div><form id="bookForm"><input type="hidden" id="bookId"><div class="form-grid"><div class="field full"><label>Book Title *</label><input id="bookTitle" required></div><div class="field"><label>Author *</label><input id="bookAuthor" required></div><div class="field"><label>Genre</label><select id="bookGenre"><option>Fiction</option><option>Fantasy</option><option>Mystery</option><option>Romance</option><option>Nonfiction</option><option>Children</option><option>Young Adult</option><option>History</option><option>Biography</option><option>Science</option><option>Other</option></select></div><div class="field"><label>ISBN</label><input id="bookISBN"></div><div class="field"><label>Price ($) *</label><input type="number" id="bookPrice" min="0" step=".01" required></div><div class="field"><label>Quantity *</label><input type="number" id="bookQuantity" min="0" required></div><div class="field"><label>Publisher</label><input id="bookPublisher"></div></div><div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeModal('bookModal')">Cancel</button><button class="btn btn-primary">Save Book</button></div></form></div></div>
@@ -51,7 +51,7 @@
 <script>
 const $=id=>document.getElementById(id),money=n=>'$'+Number(n||0).toFixed(2);
 const todayKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-const EMPTY={books:[],customers:[],orders:[],sales:[],settings:{name:'',email:'',phone:'',threshold:5}};
+const EMPTY={books:[],customers:[],orders:[],sales:[],settings:{name:'',email:'',phone:'',threshold:5,admin:{storeType:'Bookstore'}}};
 const fresh=()=>JSON.parse(JSON.stringify(EMPTY));
 /* Separate clean-start storage key: previous demo/sample data is never imported. */
 let data;try{data=JSON.parse(localStorage.getItem('sweeps_store_data_v13'))||fresh();if(!Array.isArray(data.books)||!Array.isArray(data.customers)||!Array.isArray(data.orders)||!Array.isArray(data.sales))data=fresh()}catch(e){data=fresh()}
@@ -62,35 +62,52 @@ function closeModal(id){$(id).classList.remove('show')}function showModal(id){$(
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function emptyRow(n,t,m){return '<tr><td colspan="'+n+'"><div class="empty"><strong>'+t+'</strong>'+m+'</div></td></tr>'}
 let adminUnlocked=false;
-const DEFAULT_ADMIN={storeType:'Bookstore',itemSingular:'Book',itemPlural:'Books',detailLabel:'Author',categoryLabel:'Genre',codeLabel:'ISBN',supplierLabel:'Publisher'};
+const STORE_PROFILES={
+ 'Restaurant':{itemSingular:'Menu Item',itemPlural:'Menu Items',detailLabel:'Description',categoryLabel:'Menu Category',codeLabel:'Menu Code',supplierLabel:'Supplier',customer:'Customer',customers:'Customers',order:'Reservation',orders:'Reservations',orderItem:'Reservation Details',inventory:'Menu',inventorySub:'Manage your menu items and availability.',welcome:'Welcome to your restaurant.',pos:'Register',detailTitle:'Menu Item',itemWord:'menu item'},
+ 'Salon':{itemSingular:'Service',itemPlural:'Services',detailLabel:'Provider',categoryLabel:'Service Type',codeLabel:'Service Code',supplierLabel:'Product Line',customer:'Client',customers:'Clients',order:'Appointment',orders:'Appointments',orderItem:'Appointment Details',inventory:'Services & Products',inventorySub:'Manage salon services and retail products.',welcome:'Welcome to your salon.',pos:'Checkout',detailTitle:'Service',itemWord:'service'},
+ 'Dentist':{itemSingular:'Treatment',itemPlural:'Treatments',detailLabel:'Dentist',categoryLabel:'Treatment Type',codeLabel:'Patient ID',supplierLabel:'Insurance / Supplier',customer:'Patient',customers:'Patients',order:'Appointment',orders:'Appointments',orderItem:'Appointment Details',inventory:'Treatments',inventorySub:'Manage service listings and office supplies.',welcome:'Welcome to your dental office.',pos:'Checkout',detailTitle:'Treatment',itemWord:'treatment'},
+ 'Doctor':{itemSingular:'Service',itemPlural:'Services',detailLabel:'Provider',categoryLabel:'Visit Type',codeLabel:'Patient ID',supplierLabel:'Insurance / Supplier',customer:'Patient',customers:'Patients',order:'Appointment',orders:'Appointments',orderItem:'Appointment Details',inventory:'Services',inventorySub:'Manage general services and office supplies.',welcome:'Welcome to your practice.',pos:'Checkout',detailTitle:'Service',itemWord:'service'},
+ 'Pet Groomers':{itemSingular:'Grooming Service',itemPlural:'Grooming Services',detailLabel:'Groomer',categoryLabel:'Pet Type',codeLabel:'Service Code',supplierLabel:'Supplies',customer:'Pet Owner',customers:'Pet Owners',order:'Appointment',orders:'Appointments',orderItem:'Appointment Details',inventory:'Grooming Menu',inventorySub:'Manage grooming services and availability.',welcome:'Welcome to your grooming salon.',pos:'Checkout',detailTitle:'Grooming Service',itemWord:'grooming service'},
+ 'Bookstore':{itemSingular:'Book',itemPlural:'Books',detailLabel:'Author',categoryLabel:'Genre',codeLabel:'ISBN',supplierLabel:'Publisher',customer:'Customer',customers:'Customers',order:'Special Order',orders:'Special Orders',orderItem:'Book Title',inventory:'Inventory',inventorySub:'Manage your bookstore collection.',welcome:'Welcome to your bookstore.',pos:'Point of Sale',detailTitle:'Book',itemWord:'book'},
+ 'Pet Vet':{itemSingular:'Veterinary Service',itemPlural:'Veterinary Services',detailLabel:'Veterinarian',categoryLabel:'Visit Type',codeLabel:'Patient ID',supplierLabel:'Supplier',customer:'Pet Owner',customers:'Pet Owners',order:'Appointment',orders:'Appointments',orderItem:'Appointment Details',inventory:'Veterinary Services',inventorySub:'Manage services and general office supplies.',welcome:'Welcome to your veterinary practice.',pos:'Checkout',detailTitle:'Veterinary Service',itemWord:'service'},
+ 'Supermarket':{itemSingular:'Product',itemPlural:'Products',detailLabel:'Brand',categoryLabel:'Department',codeLabel:'SKU',supplierLabel:'Supplier',customer:'Customer',customers:'Customers',order:'Stock Order',orders:'Stock Orders',orderItem:'Product / Order Details',inventory:'Products',inventorySub:'Manage products, prices, and stock levels.',welcome:'Welcome to your supermarket.',pos:'Checkout',detailTitle:'Product',itemWord:'product'}
+};
+const DEFAULT_ADMIN={storeType:'Bookstore',...STORE_PROFILES.Bookstore};
 function adminConfig(){return {...DEFAULT_ADMIN,...(data.settings.admin||{})}}
 function requestAdmin(){if(adminUnlocked){showPage('admin');return}$('adminPasscode').value='';showModal('adminLoginModal');setTimeout(()=>$('adminPasscode').focus(),80)}
 $('adminLoginForm').onsubmit=e=>{e.preventDefault();if($('adminPasscode').value==='SwEePs!'){adminUnlocked=true;closeModal('adminLoginModal');loadAdminSettings();showPage('admin');toast('Admin unlocked.')}else{toast('That admin code is not correct.');$('adminPasscode').select()}};
+function applyStorePreset(){const p=STORE_PROFILES[$('adminStoreType').value]||STORE_PROFILES.Bookstore;$('adminItemSingular').value=p.itemSingular;$('adminItemPlural').value=p.itemPlural;$('adminDetailLabel').value=p.detailLabel;$('adminCategoryLabel').value=p.categoryLabel;$('adminCodeLabel').value=p.codeLabel;$('adminSupplierLabel').value=p.supplierLabel}
 function applyAdminLabels(){
- const a=adminConfig(), replacements=[
- ['BOOKSTORE MANAGEMENT',String(a.storeType||'Store').toUpperCase()+' MANAGEMENT'],
- ['Bookstore Management',a.storeType||'Store'],
- ['bookstore',String(a.storeType||'store').toLowerCase()],
- ['Bookstore',a.storeType||'Store'],
+ const a=adminConfig(),p=STORE_PROFILES[a.storeType]||STORE_PROFILES.Bookstore;
+ const pairs=[
+ ['BOOKSTORE MANAGEMENT',String(a.storeType).toUpperCase()+' MANAGEMENT'],
+ ['Bookstore Management',a.storeType],['bookstore',String(a.storeType).toLowerCase()],['Bookstore',a.storeType],
+ ['Welcome to your bookstore.',p.welcome],['Your bookstore collection',p.inventorySub],
+ ['Special Orders',p.orders],['Special Order',p.order],['special orders',p.orders.toLowerCase()],['special order',p.order.toLowerCase()],
+ ['Book Title',p.orderItem],['Add a Book','Add a '+a.itemSingular],['Save Book','Save '+a.itemSingular],
  ['Books in Stock',a.itemPlural+' in Stock'],['Books Sold Today',a.itemPlural+' Sold Today'],
- ['Your bookstore collection','Your '+String(a.storeType||'store').toLowerCase()+' collection'],
- ['bookstore\'s collection',String(a.storeType||'store').toLowerCase()+' collection'],
- ['bookstore\'s',String(a.storeType||'store').toLowerCase()+'\'s'],
- ['bookstore',String(a.storeType||'store').toLowerCase()],
+ ['Books Sold',a.itemPlural+' Sold'],['Best-Selling Books','Top-Selling '+a.itemPlural],
+ ['Select Books','Select '+a.itemPlural],['Find a book...','Find a '+a.itemSingular.toLowerCase()+'...'],
+ ['bookstore\'s collection',p.inventorySub],['bookstore\'s',String(a.storeType).toLowerCase()+'\'s'],
  ['Books',a.itemPlural],['books',a.itemPlural.toLowerCase()],['Book',a.itemSingular],['book',a.itemSingular.toLowerCase()],
  ['Author',a.detailLabel],['author',a.detailLabel.toLowerCase()],['Genre',a.categoryLabel],['genre',a.categoryLabel.toLowerCase()],
- ['ISBN',a.codeLabel],['isbn',a.codeLabel.toLowerCase()],['Publisher',a.supplierLabel],['publisher',a.supplierLabel.toLowerCase()]
+ ['ISBN',a.codeLabel],['isbn',a.codeLabel.toLowerCase()],['Publisher',a.supplierLabel],['publisher',a.supplierLabel.toLowerCase()],
+ ['Customers',p.customers],['Customer',p.customer],['customers',p.customers.toLowerCase()],['customer',p.customer.toLowerCase()],
+ ['Point of Sale',p.pos],['Inventory',p.inventory],['inventory',p.inventory.toLowerCase()],
+ ['Manage your bookstore\'s collection.','Manage '+p.inventorySub.toLowerCase()],
+ ['Manage customer book requests.','Manage '+p.orders.toLowerCase()+'.'],
+ ['Your cart is empty','Your checkout is empty']
  ];
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
- while(node=walker.nextNode()){let v=node.nodeValue;for(const [from,to] of replacements)v=v.split(from).join(to);node.nodeValue=v}
- document.querySelectorAll('input[placeholder],input[aria-label]').forEach(el=>{for(const [from,to] of replacements){if(el.placeholder)el.placeholder=el.placeholder.split(from).join(to);if(el.getAttribute('aria-label'))el.setAttribute('aria-label',el.getAttribute('aria-label').split(from).join(to))}});
- document.title=(data.settings.name||'Sweeps')+' | Store Management';
- const brand=document.querySelector('.brand');if(brand&&brand.firstChild)brand.firstChild.textContent=(data.settings.name||'SWEEPS').toUpperCase();
+ while(node=walker.nextNode()){let v=node.nodeValue;for(const [from,to] of pairs)v=v.split(from).join(to);node.nodeValue=v}
+ document.querySelectorAll('input[placeholder],input[aria-label]').forEach(el=>{for(const [from,to] of pairs){if(el.placeholder)el.placeholder=el.placeholder.split(from).join(to);if(el.getAttribute('aria-label'))el.setAttribute('aria-label',el.getAttribute('aria-label').split(from).join(to))}});
+ document.title=(data.settings.name||'Sweeps')+' | '+a.storeType+' Management';
+ const brand=document.querySelector('.brand');if(brand){brand.firstChild.textContent=(data.settings.name||'SWEEPS').toUpperCase();const small=brand.querySelector('small');if(small)small.textContent=a.storeType.toUpperCase()+' MANAGEMENT'}
  $('storeName').value=data.settings.name||'';
 }
 function loadAdminSettings(){const a=adminConfig();$('adminStoreName').value=data.settings.name||'';$('adminStoreType').value=a.storeType;$('adminItemSingular').value=a.itemSingular;$('adminItemPlural').value=a.itemPlural;$('adminDetailLabel').value=a.detailLabel;$('adminCategoryLabel').value=a.categoryLabel;$('adminCodeLabel').value=a.codeLabel;$('adminSupplierLabel').value=a.supplierLabel}
-function resetAdminSettings(){const a={...DEFAULT_ADMIN};data.settings.admin=a;loadAdminSettings();toast('Default labels restored. Save to apply.')}
-function saveAdminSettings(){const prev=adminConfig();data.settings.name=$('adminStoreName').value.trim();data.settings.admin={storeType:$('adminStoreType').value,itemSingular:$('adminItemSingular').value.trim()||prev.itemSingular,itemPlural:$('adminItemPlural').value.trim()||prev.itemPlural,detailLabel:$('adminDetailLabel').value.trim()||prev.detailLabel,categoryLabel:$('adminCategoryLabel').value.trim()||prev.categoryLabel,codeLabel:$('adminCodeLabel').value.trim()||prev.codeLabel,supplierLabel:$('adminSupplierLabel').value.trim()||prev.supplierLabel};save();location.reload()}
+function resetAdminSettings(){const a=STORE_PROFILES[$('adminStoreType').value]||STORE_PROFILES.Bookstore;$('adminItemSingular').value=a.itemSingular;$('adminItemPlural').value=a.itemPlural;$('adminDetailLabel').value=a.detailLabel;$('adminCategoryLabel').value=a.categoryLabel;$('adminCodeLabel').value=a.codeLabel;$('adminSupplierLabel').value=a.supplierLabel;toast('Labels reset for this store type. Save to apply.')}
+function saveAdminSettings(){const type=$('adminStoreType').value,p=STORE_PROFILES[type]||STORE_PROFILES.Bookstore;data.settings.name=$('adminStoreName').value.trim();data.settings.admin={storeType:type,itemSingular:$('adminItemSingular').value.trim()||p.itemSingular,itemPlural:$('adminItemPlural').value.trim()||p.itemPlural,detailLabel:$('adminDetailLabel').value.trim()||p.detailLabel,categoryLabel:$('adminCategoryLabel').value.trim()||p.categoryLabel,codeLabel:$('adminCodeLabel').value.trim()||p.codeLabel,supplierLabel:$('adminSupplierLabel').value.trim()||p.supplierLabel};save();location.reload()}
 function showPage(p){if(p==='admin'&&!adminUnlocked){requestAdmin();return}document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));$('breadcrumb').textContent='Workspace / '+p[0].toUpperCase()+p.slice(1);$('sidebar').classList.remove('open');renderAll()}
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function status(q){return q===0?'<span class="pill out">Out of stock</span>':q<=Number(data.settings.threshold)?'<span class="pill low">Low stock</span>':'<span class="pill">In stock</span>'}
