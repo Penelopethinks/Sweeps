@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Salon & Studio | Front Desk</title>
+<title>Sweeps | Front Desk</title>
 <style>
 :root{--bg:#f6f5f2;--white:#fff;--text:#292925;--muted:#92918a;--line:#eae9e4;--accent:#a58b78;--soft:#f2ebe5;--green:#56836b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}
@@ -19,11 +19,11 @@
 </head>
 <body>
 <div class="app">
-<aside class="sidebar"><div><div class="brand">Salon & Studio</div><div class="brand-sub">SALON MANAGEMENT</div></div>
+<aside class="sidebar"><div><div class="brand">Sweeps</div><div class="brand-sub">SALON FRONT DESK</div></div>
 <div class="nav-label">FRONT DESK</div><nav class="nav">
 <button class="active" data-page="dashboard"><span>⌂</span>Overview</button><button data-page="appointments"><span>▦</span>Appointments</button><button data-page="checkin"><span>＋</span>Client Check-In</button><button data-page="queue"><span>◷</span>Waiting Queue</button><button data-page="clients"><span>♙</span>Clients</button></nav>
 <div class="nav-label">MANAGEMENT</div><nav class="nav"><button data-page="services"><span>◇</span>Services & Pricing</button></nav>
-<div class="sidebar-bottom"><small>Salon & Studio<br>Front Desk System · 1.1</small></div></aside>
+<div class="sidebar-bottom"><small>Sweeps<br>Front Desk System · 1.1</small></div></aside>
 <main class="main"><div class="topbar"><div><div class="date" id="today"></div><h1 id="pageTitle">Welcome back.</h1><div class="subtitle" id="pageSubtitle">Here's what's happening at the salon today.</div></div><button class="primary" onclick="openCheckin()">＋ New Check-In</button></div>
 <section id="dashboard" class="page active"><div class="stats">
 <div class="card"><div class="stat-label">APPOINTMENTS</div><div class="stat-number" id="totalStat">0</div><div class="stat-note">Today's appointments</div></div><div class="card"><div class="stat-label">CLIENTS ARRIVED</div><div class="stat-number" id="checkStat">0</div><div class="stat-note">Checked in today</div></div><div class="card"><div class="stat-label">WAITING</div><div class="stat-number" id="waitStat">0</div><div class="stat-note">Currently in waiting room</div></div><div class="card"><div class="stat-label">COMPLETED</div><div class="stat-number" id="doneStat">0</div><div class="stat-note">Finished appointments</div></div></div>
