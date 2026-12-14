@@ -91,9 +91,9 @@ function applyAdminLabels(){
  ['Select Books','Select '+a.itemPlural],['Find a book...','Find '+(a.itemSingular||'item').toLowerCase()+'...'],
  ['Add New Book','Add '+a.itemSingular],['Add a Book','Add '+a.itemSingular],['Save Book','Save '+a.itemSingular],
  ['Your bookstore collection',p.inventorySub],['Manage your bookstore\'s collection.','Manage '+p.inventorySub.toLowerCase()],
- ['Special Orders',p.orders],['Special Order',p.order],['Manage customer book requests.','Manage '+p.orders.toLowerCase()+'.'],
- ['Book Title',p.orderItem],['No special orders yet','No '+p.orders.toLowerCase()+' yet'],
- ['Customer',''+p.customer],['Customers',p.customers],['customer',p.customer.toLowerCase()],['customers',p.customers.toLowerCase()],
+ ['Special Orders',p.orders],['Special Order',p.order],['New Order','New '+p.order],['Order',''+p.order],['Manage customer book requests.','Manage '+p.orders.toLowerCase()+'.'],
+ ['Book Title',p.orderItem],['Purchases',a.storeType==='Bookstore'?'Purchases':(a.storeType==='Salon'?'Bookings':'Visits')],['No special orders yet','No '+p.orders.toLowerCase()+' yet'],
+ ['Customers',p.customers],['customers',p.customers.toLowerCase()],['Customer',p.customer],['customer',p.customer.toLowerCase()],
  ['Point of Sale',p.pos],['Inventory',p.inventory],['inventory',p.inventory.toLowerCase()],
  ['Author',a.detailLabel],['Genre',a.categoryLabel],['ISBN',a.codeLabel],['Publisher',a.supplierLabel],
  ['bookstore',''+a.storeType.toLowerCase()],['Bookstore',''+a.storeType]
@@ -109,7 +109,7 @@ function applyAdminLabels(){
  const headingMap={Restaurant:'Restaurant overview',Salon:'Salon overview',Dentist:'Dental practice overview',Doctor:'Medical practice overview','Pet Groomers':'Grooming business overview',Bookstore:'Bookstore overview','Pet Vet':'Veterinary practice overview',Supermarket:'Market overview'};
  const h=$('dashboard')?.querySelector('h1');if(h)h.textContent=headingMap[a.storeType]||'Business overview';
 }
-function loadAdminSettings(){const a=adminConfig();$('adminStoreName').value=data.settings.name||'';$('adminStoreType').value=a.storeType;$('adminItemSingular').value=a.itemSingular;$('adminItemPlural').value=a.itemPlural;$('adminDetailLabel').value=a.detailLabel;$('adminCategoryLabel').value=a.categoryLabel;$('adminCodeLabel').value=a.codeLabel;$('adminSupplierLabel').value=a.supplierLabel}
+function loadAdminSettings(){const a=adminConfig();const cur=$('currentBusinessText');if(cur)cur.textContent=a.storeType+' is selected. Choose another business profile to switch the entire workspace.'}
 function resetAdminSettings(){const a=STORE_PROFILES[$('adminStoreType').value]||STORE_PROFILES.Bookstore;$('adminItemSingular').value=a.itemSingular;$('adminItemPlural').value=a.itemPlural;$('adminDetailLabel').value=a.detailLabel;$('adminCategoryLabel').value=a.categoryLabel;$('adminCodeLabel').value=a.codeLabel;$('adminSupplierLabel').value=a.supplierLabel;toast('Labels reset for this store type. Save to apply.')}
 function selectBusiness(type){
  const p=STORE_PROFILES[type]||STORE_PROFILES.Bookstore;
