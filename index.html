@@ -103,6 +103,17 @@ function applyAdminLabels(){
  document.querySelectorAll('input[placeholder],input[aria-label]').forEach(el=>{for(const [from,to] of pairs){if(el.placeholder)el.placeholder=el.placeholder.split(from).join(to);if(el.getAttribute('aria-label'))el.setAttribute('aria-label',el.getAttribute('aria-label').split(from).join(to))}});
  document.title=(data.settings.name||'Sweeps')+' | '+a.storeType+' Management';
  const brand=document.querySelector('.brand');if(brand){brand.firstChild.textContent=(data.settings.name||'SWEEPS').toUpperCase();const small=brand.querySelector('small');if(small)small.textContent=a.storeType.toUpperCase()+' MANAGEMENT'}
+ const categorySets={
+  'Restaurant':['Appetizers','Breakfast','Lunch','Dinner','Desserts','Drinks','Sides','Other'],
+  'Salon':['Hair','Nails','Manicure','Pedicure','Massage','Facial','Waxing','Retail Products','Other'],
+  'Dentist':['Cleaning','Exam','Filling','Orthodontics','Cosmetic','Consultation','Other'],
+  'Doctor':['Primary Care','Wellness Visit','Follow-up','Consultation','Screening','Other'],
+  'Pet Groomers':['Bath','Haircut','Nail Trim','Deshedding','Teeth Cleaning','Add-on','Other'],
+  'Bookstore':['Fiction','Fantasy','Mystery','Romance','Nonfiction','Children','Young Adult','History','Biography','Science','Other'],
+  'Pet Vet':['Wellness Exam','Vaccination','Dental','Surgery','Grooming','Follow-up','Other'],
+  'Supermarket':['Produce','Dairy','Bakery','Meat & Seafood','Frozen','Pantry','Beverages','Household','Other']
+ };
+ const categorySelect=$('bookGenre');if(categorySelect){const selected=categorySelect.value;categorySelect.innerHTML=(categorySets[a.storeType]||categorySets.Bookstore).map(v=>'<option>'+esc(v)+'</option>').join('');if([...categorySelect.options].some(o=>o.value===selected))categorySelect.value=selected}
  $('storeName').value=data.settings.name||'';
 }
 function loadAdminSettings(){const a=adminConfig();$('adminStoreName').value=data.settings.name||'';$('adminStoreType').value=a.storeType;$('adminItemSingular').value=a.itemSingular;$('adminItemPlural').value=a.itemPlural;$('adminDetailLabel').value=a.detailLabel;$('adminCategoryLabel').value=a.categoryLabel;$('adminCodeLabel').value=a.codeLabel;$('adminSupplierLabel').value=a.supplierLabel}
